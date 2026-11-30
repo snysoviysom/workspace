@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Курсовая защита — Поиск цикла отрицательной стоимости</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+<style>
+:root{
+  --bg:#0d1b2a; --panel:#13263c; --accent:#4fc3f7; --accent2:#ffb74d;
+  --ok:#66bb6a; --bad:#ef5350; --text:#e8eef4; --muted:#90a4ae;
+}
+.reveal{font-family:'Segoe UI',Arial,sans-serif;color:var(--text)}
+.reveal .slides{text-align:left}
+.reveal h1,.reveal h2,.reveal h3{color:var(--accent);text-transform:none;font-weight:600}
+.reveal h1{font-size:2.1em} .reveal h2{font-size:1.5em;border-bottom:2px solid var(--accent2);padding-bottom:.2em}
+.reveal .center{text-align:center}
+section{background:var(--bg)!important;padding:20px}
+.subtitle{color:var(--muted);font-size:.8em}
+ul li{margin:.35em 0}
+code,.mono{font-family:Consolas,monospace}
+pre.code{background:#0a1420;border:1px solid #1e3a55;border-radius:8px;padding:14px;font-size:.55em;line-height:1.35;overflow:auto}
+.kw{color:#c792ea}.fn{color:#82aaff}.cm{color:#546e7a}.num{color:#f78c6c}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.card{background:var(--panel);border-left:4px solid var(--accent);border-radius:8px;padding:14px 18px;margin:10px 0}
+.card.warn{border-left-color:var(--accent2)}
+.badge{display:inline-block;background:var(--panel);border:1px solid var(--accent);border-radius:16px;padding:2px 14px;font-size:.7em;margin:4px}
+table{border-collapse:collapse;width:100%;font-size:.7em}
+th,td{border:1px solid #274b66;padding:8px 12px;text-align:left}
+th{background:#1b3550;color:var(--accent)}
+.red{color:var(--bad);font-weight:600}.green{color:var(--ok);font-weight:600}.orange{color:var(--accent2)}
+svg text{font-family:Consolas,monospace}
+.footer{position:absolute;bottom:6px;right:14px;color:var(--muted);font-size:.45em}
+.title-slide{text-align:center!important;display:flex!important;flex-direction:column;justify-content:center;height:100%}
+.title-slide h1{border:none}
+.big-num{font-size:2.4em;color:var(--accent2);font-weight:700}
+.arrow-list li::marker{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="reveal"><div class="slides">
+
+<!-- 1. Титул -->
+<section class="title-slide">
+  <p class="subtitle center">СПбГУ аэрокосмического приборостроения · Кафедра ИКСС</p>
+  <h1 style="margin-top:30px">Поиск цикла отрицательной стоимости<br>в взвешенном ориентированном графе</h1>
+  <p class="center" style="color:var(--accent2);font-size:1.1em;margin-top:20px">Защита курсовой работы</p>
+  <p class="center subtitle">Санкт-Петербург · 2026</p>
+</section>
+
+<!-- 2. Актуальность -->
+<section>
+  <h2>Актуальность задачи</h2>
+  <ul class="arrow-list">
+    <li>Взвешенный орграф может содержать <span class="red">циклы отрицательной стоимости</span> — кратчайшие пути тогда не определены</li>
+    <li>Приложения: маршрутизация сетей, арбитраж в финансах, расписания, анализ зависимостей задач</li>
+    <li>Нужно не только <b>обнаружить</b> факт наличия цикла, но и <b>восстановить</b> его состав</li>
+  </ul>
+  <div class="card warn" style="margin-top:24px">
+    Классический Беллман–Форд требует выбора стартовой вершины. В работе используется модификация с
+    <b>нулевой инициализацией всех расстояний</b>, находящая цикл в любой компоненте графа за один запуск.
+  </div>
+</section>
+
+<!-- 3. Постановка задачи -->
+<section>
+  <h2>Постановка задачи</h2>
+  <div class="card">Разработать программу, определяющую наличие цикла отрицательной стоимости в ориентированном взвешенном графе с целочисленными весами.</div>
+  <h3>Формат входных данных (input.txt)</h3>
+  <pre class="code mono">N M            <span class="cm">// вершины, рёбра</span>
+u v w          <span class="cm">// ребро u→v весом w (вершины с 0)</span></pre>
+  <h3>Выходные данные</h3>
+  <ul>
+    <li><code>cycle.txt</code> — сообщение + последовательность вершин цикла</li>
+    <li><code>cycle.dot</code> — визуализация Graphviz, рёбра цикла выделены <span class="red">красным</span></li>
+  </ul>
+</section>
+
+<!-- 4. Примеры А/Б -->
+<section>
+  <h2>Примеры графов</h2>
+  <div class="grid2">
+    <div>
+      <h3 class="green">А: без отрицательного цикла</h3>
+      <svg viewBox="0 0 300 220" width="100%">
+        <defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0L7,3L0,6" fill="#90a4ae"/></marker></defs>
+        <g stroke="#90a4ae" fill="none" marker-end="url(#ah)">
+          <line x1="62" y1="50" x2="228" y2="50"/><line x1="250" y1="72" x2="250" y2="148"/>
+          <line x1="228" y1="170" x2="72" y2="170"/><line x1="50" y1="148" x2="50" y2="72"/>
+        </g>
+        <g fill="#4fc3f7" font-size="12"><circle cx="50" cy="50" r="16" fill="#1b3550" stroke="#4fc3f7"/><text x="46" y="55" fill="#e8eef4">0</text>
+        <circle cx="240" cy="50" r="16" fill="#1b3550" stroke="#4fc3f7"/><text x="236" y="55" fill="#e8eef4">1</text>
+        <circle cx="250" cy="170" r="16" fill="#1b3550" stroke="#4fc3f7"/><text x="246" y="175" fill="#e8eef4">2</text>
+        <circle cx="60" cy="170" r="16" fill="#1b3550" stroke="#4fc3f7"/><text x="56" y="175" fill="#e8eef4">3</text></g>
+        <g fill="#ffb74d" font-size="13"><text x="140" y="42">+3</text><text x="255" y="115">+2</text><text x="140" y="190">+4</text><text x="20" y="115">+1</text></g>
+      </svg>
+      <p class="mono" style="font-size:.75em">3+2+4+1 = 10 &gt; 0 → цикла нет</p>
+    </div>
+    <div>
+      <h3 class="red">Б: с отрицательным циклом</h3>
+      <svg viewBox="0 0 300 220" width="100%">
+        <defs><marker id="ah2" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0L7,3L0,6" fill="#ef5350"/></marker></defs>
+        <g stroke="#ef5350" fill="none" stroke-width="2.5" marker-end="url(#ah2)">
+          <line x1="62" y1="50" x2="228" y2="50"/><line x1="228" y1="60" x2="72" y2="160"/>
+          <line x1="60" y1="170" x2="230" y2="170"/>
+        </g>
+        <line x1="250" y1="50" x2="250" y2="150" stroke="#90a4ae" stroke-width="0" />
+        <g fill="#1b3550" stroke="#4fc3f7"><circle cx="50" cy="50" r="16"/><circle cx="240" cy="50" r="16"/><circle cx="50" cy="170" r="16"/><circle cx="250" cy="170" r="16"/></g>
+        <g font-size="12" fill="#e8eef4"><text x="46" y="55">0</text><text x="236" y="55">1</text><text x="46" y="175">2</text><text x="246" y="175">3</text></g>
+        <g fill="#ef5350" font-size="13"><text x="140" y="42">+1</text><text x="120" y="120">−3</text><text x="140" y="190">+1</text><text x="200" y="120" fill="#90a4ae">0</text></g>
+      </svg>
+      <p class="mono" style="font-size:.75em">1→2→3→1: −3+1+0 = <span class="red">−2 &lt; 0</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Алгоритм: идея -->
+<section>
+  <h2>Идея алгоритма</h2>
+  <ul class="arrow-list">
+    <li>Граф хранится как <b>список рёбер</b> <code>(from, to, weight)</code></li>
+    <li>Расстояния <code>dist[v] ← 0</code> для <i>всех</i> вершин — «виртуальный источник» соединён со всеми нулевыми рёбрами</li>
+    <li><b>n итераций</b> релаксации всех рёбер вместо n−1</li>
+    <li>Если на n-й итерации что-то обновилось → отрицательный цикл существует</li>
+  </ul>
+  <div class="grid2" style="margin-top:20px">
+    <div class="card"><span class="big-num">O(n·m)</span><br><span class="subtitle">поиск цикла (n итераций × m рёбер)</span></div>
+    <div class="card"><span class="big-num">O(n)</span><br><span class="subtitle">восстановление цикла по предшественникам</span></div>
+  </div>
+</section>
+
+<!-- 6. relaxEdges -->
+<section>
+  <h2>Подалгоритм <code>relaxEdges()</code></h2>
+  <div class="grid2">
+    <div>
+      <p>Одна итерация релаксации всех рёбер. Возвращает номер последней обновлённой вершины (или −1).</p>
+      <svg viewBox="0 0 260 300" width="95%">
+        <defs><marker id="fa" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0L7,3L0,6" fill="#4fc3f7"/></marker></defs>
+        <rect x="60" y="6" width="140" height="30" rx="15" fill="#1b3550" stroke="#4fc3f7"/><text x="88" y="26" fill="#e8eef4" font-size="12">начало</text>
+        <rect x="40" y="52" width="180" height="28" fill="#13263c" stroke="#4fc3f7"/><text x="52" y="70" fill="#e8eef4" font-size="11">updatedVertex ← −1</text>
+        <rect x="40" y="96" width="180" height="28" fill="#13263c" stroke="#4fc3f7"/><text x="52" y="114" fill="#e8eef4" font-size="11">for each edge (u,v,w)</text>
+        <polygon points="130,140 210,168 130,196 50,168" fill="#1b3550" stroke="#ffb74d"/><text x="78" y="172" fill="#e8eef4" font-size="10">dist[u]+w &lt; dist[v]?</text>
+        <rect x="40" y="212" width="180" height="42" fill="#13263c" stroke="#4fc3f7"/><text x="46" y="228" fill="#e8eef4" font-size="10">dist[v]←dist[u]+w; parent[v]←u;</text><text x="46" y="244" fill="#e8eef4" font-size="10">updatedVertex ← v</text>
+        <rect x="60" y="268" width="140" height="28" rx="14" fill="#1b3550" stroke="#4fc3f7"/><text x="76" y="286" fill="#e8eef4" font-size="11">return updatedVertex</text>
+        <g stroke="#4fc3f7" marker-end="url(#fa)"><line x1="130" y1="36" x2="130" y2="50"/><line x1="130" y1="80" x2="130" y2="94"/><line x1="130" y1="124" x2="130" y2="138"/><line x1="130" y1="196" x2="130" y2="210"/><line x1="130" y1="254" x2="130" y2="266"/><path d="M210,168 L240,168 L240,110 L222,110" fill="none"/></g>
+      </svg>
+    </div>
+    <pre class="code">Procedure relaxEdges():
+  updatedVertex ← -1
+  for each edge (u, v, w):
+    if dist[u] + w &lt; dist[v]:
+      dist[v]   ← dist[u] + w
+      parent[v] ← u
+      updatedVertex ← v
+  return updatedVertex</pre>
+    <p class="subtitle">Сложность одной итерации: O(m)</p>
+  </div>
+</section>
+
+<!-- 7. findNegativeCycle -->
+<section>
+  <h2>Подалгоритм <code>findNegativeCycle()</code></h2>
+  <div class="grid2">
+    <pre class="code">Procedure findNegativeCycle():
+  for v = 0…n-1:
+    dist[v] ← 0        <span class="cm">// все нули!</span>
+    parent[v] ← -1
+  x ← -1
+  for i = 1 to n:      <span class="cm">// n итераций</span>
+    x ← relaxEdges()
+  if x == -1:
+    return false       <span class="cm">// цикла нет</span>
+  else:
+    cycleStart ← x     <span class="cm">// вершина внутри цикла</span>
+    return true</pre>
+    <div>
+      <div class="card">Ключевое отличие от классики: цикл итераций — ровно <b>n</b>. Обновление на последней итерации возможно <i>только</i> при наличии отрицательного цикла.</div>
+      <div class="card warn">Найденная вершина <code>x</code> достижима из виртуального источника, поэтому лежит «ниже по потоку» от цикла — для точного входа нужен следующий шаг.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. restoreCycle -->
+<section>
+  <h2>Подалгоритм <code>restoreCycle()</code></h2>
+  <div class="grid2">
+    <pre class="code">Procedure restoreCycle(start):
+  v ← start
+  for i = 1 to n:      <span class="cm">// гарантированный</span>
+    v ← parent[v]      <span class="cm">// вход внутрь цикла</span>
+  cycle ← []
+  cur ← v
+  do:
+    cycle.add(cur)
+    cur ← parent[cur]
+  while cur != v
+  reverse(cycle)
+  return cycle</pre>
+    <div>
+      <div class="card">n переходов по <code>parent</code> из любой вершины, связанной с циклом, всегда попадают <b>в сам цикл</b>.</div>
+      <div class="card">Обход по предшественникам собирает вершины цикла; список разворачивается для порядка обхода <b>по рёбрам</b>.</div>
+      <p class="subtitle">Сложность: O(n)</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9. Пошаговый пример -->
+<section>
+  <h2>Пошаговое выполнение (тест 1)</h2>
+  <p class="mono" style="font-size:.7em">Graph: 0→1(1), 1→2(−3), 2→3(1), 3→1(0), 0→3(5)</p>
+  <table>
+    <tr><th>Шаг</th><th>Действие</th><th>dist</th><th>parent</th><th>Результат</th></tr>
+    <tr><td>1</td><td>Инициализация</td><td class="mono">[0,0,0,0]</td><td class="mono">[-1,-1,-1,-1]</td><td>—</td></tr>
+    <tr><td>2</td><td>Итерация релаксации №1</td><td class="mono">[0,0,-3,-2]</td><td class="mono">[-1,1,0,2]</td><td>обновления есть</td></tr>
+    <tr><td>3</td><td>Итерация №2</td><td class="mono">[0,-3,-3,-2]</td><td class="mono">[-1,3,0,2]</td><td>обновления есть</td></tr>
+    <tr><td>4</td><td>Итерация №3</td><td class="mono">[0,-3,-3,-2]</td><td class="mono">[-1,3,0,2]</td><td>обновления есть (x=1)</td></tr>
+    <tr class="red"><td>5</td><td>Итерация №4 (n-я): 1→2: −3+(−3) &lt; −3</td><td class="mono">[0,-3,-6,-2]</td><td class="mono">[-1,3,1,2]</td><td>x=2 → цикл найден</td></tr>
+    <tr><td>6</td><td>restoreCycle(2): 4 шага по parent → 2→1→3→1→3</td><td colspan="2">обход: 3 → 1 → 2 → 3</td><td class="red">Цикл: 1 2 3 1 (вес −2)</td></tr>
+  </table>
+</section>
+
+<!-- 10. Структура программы -->
+<section>
+  <h2>Структура программы (C++)</h2>
+  <div class="grid2">
+    <pre class="code">Struct Edge:
+  int from
+  int to
+  int weight
+
+Class Graph:
+  int vertexCount
+  vector&lt;Edge&gt; edges
+
+Class NegativeCycleFinder:
+  Graph graph
+  vector&lt;int&gt; dist, parent
+  int cycleStart</pre>
+    <div>
+      <ul class="arrow-list">
+        <li><b>Graph</b> — разбор input.txt, хранение рёбер</li>
+        <li><b>NegativeCycleFinder</b> — три метода алгоритма + восстановление</li>
+        <li>Вывод: запись <code>cycle.txt</code> и <code>cycle.dot</code></li>
+        <li>Визуализация: Graphviz (<code>dot -Tpng</code>)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 11. Тесты -->
+<section>
+  <h2>Тестовые примеры</h2>
+  <table>
+    <tr><th>Тест</th><th>Граф</th><th>Ожидаемо</th><th>Результат программы</th><th>Статус</th></tr>
+    <tr><td>1</td><td>4 вершины, 5 рёбер, веса 1, −3, 1, 0, 5</td><td>цикл 1→2→3→1 (−2)</td><td class="mono">A cycle of negative value has been identified: 3 1 2 3</td><td class="green">✔</td></tr>
+    <tr><td>2</td><td>5 вершин, 6 рёбер, ребро 2→3 (−6)</td><td>цикл через −6</td><td class="mono">A cycle of negative value has been identified: 2 3 1 2</td><td class="green">✔</td></tr>
+    <tr><td>3</td><td>3 вершины, все веса положительные</td><td>цикла нет</td><td class="mono">No negative cycle found</td><td class="green">✔</td></tr>
+  </table>
+  <div class="card" style="margin-top:18px">В <code>cycle.dot</code> рёбра отрицательного цикла выделяются <span class="red">красным цветом</span> — корректность видна на визуализации сразу.</div>
+</section>
+
+<!-- 12. Заключение -->
+<section>
+  <h2>Заключение</h2>
+  <ul class="arrow-list" style="font-size:.9em">
+    <li>Реализован алгоритм поиска цикла отрицательной стоимости на основе <b>модифицированного Беллмана–Форда</b> (нулевая инициализация, n итераций)</li>
+    <li>Программа не только обнаруживает цикл, но и <b>восстанавливает его состав</b></li>
+    <li>Сложность <b>O(n·m)</b> — приемлема для разреженных графов курсового масштаба</li>
+    <li>Подготовлены: формат ввода, два выходных файла, визуализация Graphviz, три проходных теста</li>
+  </ul>
+  <h3 style="margin-top:30px" class="center">Спасибо за внимание! Готов ответить на вопросы.</h3>
+</section>
+
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script>Reveal.initialize({hash:true, width:1150, height:680, margin:0.04});</script>
+</body>
+</html>
